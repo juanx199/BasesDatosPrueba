@@ -1,0 +1,9 @@
+# ============================================================================
+# Plantilla de configuración local (NO subir credenciales reales a Git)
+# 1. Copie este archivo como: src/main/resources/application-local.properties
+# 2. Ajuste el nombre de su base de datos y la contraseña local de usuario_app
+# ============================================================================
+
+spring.datasource.url=jdbc:postgresql://localhost:5432/tutoud
+spring.datasource.username=usuario_app
+spring.datasource.password=TU_PASSWORD_LOCAL_AQUI
