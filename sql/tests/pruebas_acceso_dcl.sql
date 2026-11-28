@@ -1,14 +1,14 @@
--- ============================================================================
+
 -- TutoUD - Verificación y Pruebas de Acceso DCL (Script aislado)
 -- Archivo: sql/tests/pruebas_acceso_dcl.sql
 -- Prerrequisito: Ejecutar primero sql/tutoud.sql y sql/dcl.sql.
--- Nota: Las pruebas negativas están comentadas para no abortar ejecuciones en lote.
---       Descomentar y ejecutar cada bloque en pgAdmin para capturar evidencias.
--- ============================================================================
+-- Nota: Las pruebas negativas están comentadas e.
+-- Descomentar y ejecutar cada bloque en pgAdmin para capturar evidencias.
 
--- ----------------------------------------------------------------------------
+
+
 -- 1. VERIFICACIÓN DE PERMISOS Y ROLES EN CATÁLOGOS DEL SISTEMA
--- ----------------------------------------------------------------------------
+
 
 -- Privilegios asignados sobre tablas y vistas
 SELECT grantee, table_name, privilege_type
@@ -25,9 +25,8 @@ JOIN pg_roles u ON m.member = u.oid
 WHERE u.rolname IN ('usuario_app', 'usuario_reportes')
 ORDER BY u.rolname, r.rolname;
 
--- ----------------------------------------------------------------------------
 -- 2. PRUEBAS DE ACCESO PARA usuario_app
--- ----------------------------------------------------------------------------
+
 SET ROLE usuario_app;
 
 -- Prueba permitida: agendar una reserva nueva sin duplicar datos semilla (y revertir con ROLLBACK)
@@ -47,9 +46,9 @@ SELECT * FROM v_horarios_detallados;
 
 RESET ROLE;
 
--- ----------------------------------------------------------------------------
+
 -- 3. PRUEBAS DE ACCESO PARA usuario_reportes (hereda rol_lectura)
--- ----------------------------------------------------------------------------
+
 SET ROLE usuario_reportes;
 
 -- Prueba permitida: consultar el reporte de demanda y la vista pública de estudiantes
