@@ -21,6 +21,9 @@ src/main/resources/application-secret.properties
 .classpath
 .mvn/timing.properties
 
-# Sistema operativo
+# Sistema operativo y archivos temporales de Office
 .DS_Store
 Thumbs.db
+~$*.docx
+~$*.xlsx
+~$*.pptx

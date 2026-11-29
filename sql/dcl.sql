@@ -1,14 +1,13 @@
--- ============================================================================
+
 -- TutoUD - Script DCL (Roles, Usuarios y Principio de Mínimo Privilegio)
--- Archivo: sql/dcl.sql
 -- Prerrequisito: Ejecutar primero sql/tutoud.sql como superusuario (postgres).
 -- Nota de seguridad: Reemplazar las contraseñas de marcador de posición antes
---                    de ejecutar en su entorno local (no subir claves reales a Git).
--- ============================================================================
+-- de ejecutar en su entorno local (no subir claves reales a Git).
 
--- ----------------------------------------------------------------------------
--- 1. LIMPIEZA IDEMPOTENTE DE ROLES (funciona tanto en BD limpia como existente)
--- ----------------------------------------------------------------------------
+
+
+-- 1 LIMPIEZA IDEMPOTENTE DE ROLES (funciona tanto en BD limpia como existente)
+
 DO $$
 DECLARE
     v_rol TEXT;
@@ -22,9 +21,8 @@ BEGIN
     END LOOP;
 END $$;
 
--- ----------------------------------------------------------------------------
 -- 2. CREACIÓN DE ROLES Y USUARIOS
--- ----------------------------------------------------------------------------
+
 CREATE ROLE rol_lectura;
 
 -- Cambiar estas contraseñas localmente antes de ejecutar y configurarlas en application-local.properties
@@ -37,7 +35,7 @@ GRANT rol_lectura TO usuario_reportes;
 -- Acceso al esquema public
 GRANT USAGE ON SCHEMA public TO usuario_app, rol_lectura;
 
--- ----------------------------------------------------------------------------
+
 -- 3. PERMISOS DEL USUARIO DE OPERACIÓN (usuario_app) - SIN GRANT ALL
 --    Alineado con mínimo privilegio y los requerimientos de la API REST:
 --    * CRUD completo en las 5 entidades principales:
@@ -46,7 +44,7 @@ GRANT USAGE ON SCHEMA public TO usuario_app, rol_lectura;
 --      y relación tutor_materia.
 --    * Sin acceso a la tabla administradores.
 --    * Lectura sobre las vistas expuestas por la API.
--- ----------------------------------------------------------------------------
+
 GRANT SELECT, INSERT, UPDATE, DELETE ON
     estudiantes,
     materias,
@@ -75,10 +73,9 @@ GRANT USAGE, SELECT ON SEQUENCE
     recursos_id_recurso_seq
 TO usuario_app;
 
--- ----------------------------------------------------------------------------
 -- 4. PERMISOS DE SOLO LECTURA (rol_lectura / usuario_reportes)
 --    Solo consulta vistas; NINGÚN acceso a tablas base ni a contraseñas.
--- ----------------------------------------------------------------------------
+
 GRANT SELECT ON
     v_demanda_materias,
     v_estudiantes_publico,

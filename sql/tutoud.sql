@@ -5,9 +5,8 @@
 --            y vistas comentadas. Ejecutable sin errores sobre una BD vacía.
 -- ============================================================================
 
--- ----------------------------------------------------------------------------
--- 1. LIMPIEZA INICIAL (en orden seguro de dependencias)
--- ----------------------------------------------------------------------------
+-- 1 LIMPIEZA INICIAL (en orden seguro de dependencias)
+
 DROP VIEW IF EXISTS
     v_estudiantes_publico,
     v_horarios_amplios,
@@ -26,10 +25,8 @@ DROP TABLE IF EXISTS
     estudiantes
 CASCADE;
 
--- ----------------------------------------------------------------------------
--- 2. DDL - CREACIÓN DE TABLAS CON TODAS LAS RESTRICCIONES EXPLÍCITAS
---    (PK, FK con ON DELETE / ON UPDATE, UNIQUE, CHECK y DEFAULT)
--- ----------------------------------------------------------------------------
+-- 2 DDL CREACIÓN DE TABLAS CON TODAS LAS RESTRICCIONES 
+-- PK, FK con ON DELETE / ON UPDATE, UNIQUE, CHECK y DEFAULT
 
 CREATE TABLE estudiantes (
     id_estudiante     SERIAL,
@@ -145,11 +142,8 @@ CREATE TABLE recursos (
         ON UPDATE CASCADE
 );
 
--- ----------------------------------------------------------------------------
--- 3. DML - DATOS SEMILLA (insertados DESPUÉS de definir restricciones y DEFAULT)
--- ----------------------------------------------------------------------------
-
--- 3.1 Estudiantes (incluye un estudiante sin reservas para pruebas de LEFT JOIN)
+-- 3 DML - DATOS SEMILLA 
+-- 3.1 Estudiantes con un estudiante sin reservas para pruebas de LEFT JOIN
 INSERT INTO estudiantes (cod_institucional, nombre, correo, contrasena) VALUES
     (20232020026, 'Juan Camilo Carvajal', 'jcarvajal@ud.edu.co', 'hash123'),
     (20232020067, 'Jenny Vanesa Leon',    'jleon@ud.edu.co',     'hash456'),
@@ -157,7 +151,7 @@ INSERT INTO estudiantes (cod_institucional, nombre, correo, contrasena) VALUES
     (20232020222, 'Maria Gomez',          'mgomez@ud.edu.co',    'hashabc'),
     (20232020999, 'Estudiante Fantasma',  'fantasma@ud.edu.co',  'hash000');
 
--- 3.2 Tutores (incluye un tutor sin horarios programados)
+-- 3.2 Tutores incluye un tutor sin horarios programados
 INSERT INTO tutores (cod_institucional, nombre, correo, contrasena) VALUES
     (20232020052, 'Manuel Arturo Rueda',  'mrueda@ud.edu.co',     'tut123'),
     (20232020055, 'Juan Esteban Galindo', 'jgalindo@ud.edu.co',   'tut456'),
@@ -189,7 +183,7 @@ INSERT INTO tutor_materia (id_tutor, id_materia) VALUES
     (3, 3),         -- Laura enseña Física Mecánica
     (4, 1);         -- Andres enseña Bases de Datos
 
--- 3.6 Horarios (incluye el horario 5 sin reservas a propósito)
+-- 3.6 Horarios (horario 5 sin reservas a propósito)
 INSERT INTO horarios (fecha, hora_inicio, hora_fin, cupo_max, id_tutor, id_materia) VALUES
     ('2026-11-01', '10:00:00', '12:00:00',  5, 1, 1),
     ('2026-11-02', '14:00:00', '16:00:00', 10, 2, 2),
@@ -213,13 +207,11 @@ INSERT INTO recursos (url_drive, nom_archivo, id_materia, id_tutor, id_admin) VA
     ('drive.com/poo1',   'Guia Java',           4, 1,    NULL),
     ('drive.com/reglas', 'Reglamento Tutorias', 1, NULL, 1);
 
--- ----------------------------------------------------------------------------
--- 4. VISTAS (documentadas según requerimiento de comentarios SQL)
--- ----------------------------------------------------------------------------
+-- 4. VISTAS 
 
 -- VISTA: v_horarios_detallados (Simplificación)
--- Combina las tablas horarios, tutores y materias mediante INNER JOIN.
--- Expone los datos de cada sesión junto con el nombre legible del tutor y la materia,
+-- combina las tablas horarios, tutores y materias mediante INNER JOIN.
+-- muestra los datos de cada sesión junto con el nombre legible del tutor y la materia,
 -- evitando repetir los JOIN en las consultas de agenda de la aplicación.
 -- Usada en el endpoint GET /api/vistas/horarios-detallados.
 CREATE VIEW v_horarios_detallados AS
