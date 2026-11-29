@@ -13,11 +13,10 @@ public class Horario {
     private Integer idMateria;
 
     public Horario() {
-
     }
 
     public Horario(Integer idHorario, LocalDate fecha, LocalTime horaInicio,
-            LocalTime horaFin, Integer cupoMax, Integer idTutor, Integer idMateria) {
+                   LocalTime horaFin, Integer cupoMax, Integer idTutor, Integer idMateria) {
         this.idHorario = idHorario;
         this.fecha = fecha;
         this.horaInicio = horaInicio;
@@ -89,5 +88,4 @@ public class Horario {
                 + ", horaFin=" + horaFin + ", cupoMax=" + cupoMax + ", idTutor=" + idTutor + ", idMateria=" + idMateria
                 + "]";
     }
-
 }

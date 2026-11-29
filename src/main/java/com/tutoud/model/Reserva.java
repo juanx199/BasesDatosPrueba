@@ -12,8 +12,7 @@ public class Reserva {
     }
 
     public Reserva(Integer idReserva, LocalDateTime fechaTransaccion,
-            Integer idEstudiante, Integer idHorario) {
-
+                   Integer idEstudiante, Integer idHorario) {
         this.idReserva = idReserva;
         this.fechaTransaccion = fechaTransaccion;
         this.idEstudiante = idEstudiante;
@@ -52,4 +51,9 @@ public class Reserva {
         this.idHorario = idHorario;
     }
 
+    @Override
+    public String toString() {
+        return "Reserva [idReserva=" + idReserva + ", fechaTransaccion=" + fechaTransaccion
+                + ", idEstudiante=" + idEstudiante + ", idHorario=" + idHorario + "]";
+    }
 }
