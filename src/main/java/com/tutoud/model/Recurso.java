@@ -26,7 +26,7 @@ public class Recurso {
         return idRecurso;
     }
 
-    public void setIdRecutrso(Integer idRecurso) {
+    public void setIdRecurso(Integer idRecurso) {
         this.idRecurso = idRecurso;
     }
 
