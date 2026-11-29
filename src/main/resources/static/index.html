@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TutoUD · Tutorías universitarias</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <header class="cabecera">
+    <div class="contenedor">
+      <h1 class="marca">TutoUD</h1>
+      <p class="lema">Consulte la agenda de tutorías, reserve un cupo y comparta recursos de estudio.</p>
+
+      <nav class="pestanas" aria-label="Secciones">
+        <a href="#agenda" data-seccion="agenda">Agenda</a>
+        <a href="#recursos" data-seccion="recursos">Recursos</a>
+        <a href="#reservas" data-seccion="reservas">Reservas</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="contenedor">
+
+    <!-- Aviso global: muestra tal cual el JSON que responde la API -->
+    <div id="aviso" class="aviso" hidden>
+      <div class="aviso-cuerpo">
+        <p class="aviso-titulo" id="aviso-titulo"></p>
+        <p class="aviso-mensaje" id="aviso-mensaje"></p>
+        <div id="aviso-json-caja" hidden>
+          <p class="aviso-json-etiqueta">Respuesta de la API (JSON)</p>
+          <pre class="aviso-json" id="aviso-json"></pre>
+        </div>
+      </div>
+      <button type="button" class="aviso-cerrar" id="aviso-cerrar" aria-label="Cerrar aviso">&times;</button>
+    </div>
+
+    <!-- ============ AGENDA (vistas PostgreSQL) ============ -->
+    <section id="agenda" class="seccion" hidden>
+      <h2>Agenda de tutorías</h2>
+
+      <div class="rejilla-agenda">
+        <div class="panel">
+          <div class="panel-cabecera">
+            <h3>Horarios detallados</h3>
+            <label class="filtro">
+              Materia
+              <select id="filtro-materia">
+                <option value="">Todas las materias</option>
+              </select>
+            </label>
+          </div>
+          <div class="tabla-caja" id="tabla-horarios"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-cabecera">
+            <h3>Demanda por materia</h3>
+          </div>
+          <div class="tabla-caja" id="tabla-demanda"></div>
+          <p class="nota">Reservas agendadas por materia, de mayor a menor.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ RECURSOS (CRUD visual) ============ -->
+    <section id="recursos" class="seccion" hidden>
+      <div class="seccion-cabecera">
+        <h2>Recursos académicos</h2>
+        <button type="button" class="boton boton-principal" id="btn-nuevo-recurso">Nuevo recurso</button>
+      </div>
+      <div class="panel">
+        <div class="tabla-caja" id="tabla-recursos"></div>
+      </div>
+    </section>
+
+    <!-- ============ RESERVAS (casos de uso transaccionales) ============ -->
+    <section id="reservas" class="seccion" hidden>
+      <h2>Reservas</h2>
+
+      <div class="rejilla-formularios">
+        <form class="panel formulario" id="form-reservar" novalidate>
+          <h3>Agendar reserva</h3>
+          <p class="ayuda">Se reserva un cupo si el horario no está lleno y el estudiante no lo tiene ya reservado.</p>
+          <label>Estudiante
+            <select id="reservar-estudiante" required></select>
+          </label>
+          <label>Horario
+            <select id="reservar-horario" required></select>
+          </label>
+          <button type="submit" class="boton boton-principal">Agendar reserva</button>
+        </form>
+
+        <form class="panel formulario" id="form-reprogramar" novalidate>
+          <h3>Reprogramar reserva</h3>
+          <p class="ayuda">Si el nuevo horario no puede recibir al estudiante, la reserva original queda intacta.</p>
+          <label>Reserva actual
+            <select id="reprogramar-reserva" required></select>
+          </label>
+          <label>Nuevo horario
+            <select id="reprogramar-horario" required></select>
+          </label>
+          <button type="submit" class="boton boton-principal">Reprogramar reserva</button>
+        </form>
+
+        <form class="panel formulario" id="form-cancelar" novalidate>
+          <h3>Cancelar horario</h3>
+          <p class="ayuda">Cancela el horario y todas sus reservas en una sola operación.</p>
+          <label>Horario
+            <select id="cancelar-horario" required></select>
+          </label>
+          <button type="submit" class="boton boton-peligro">Cancelar horario</button>
+        </form>
+      </div>
+
+      <div class="panel">
+        <div class="panel-cabecera">
+          <h3>Reservas actuales</h3>
+        </div>
+        <div class="tabla-caja" id="tabla-reservas"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Formulario de recurso (crear / editar) -->
+  <dialog id="dlg-recurso" aria-labelledby="dlg-recurso-titulo">
+    <form id="form-recurso" novalidate>
+      <h3 id="dlg-recurso-titulo">Nuevo recurso</h3>
+
+      <label>Nombre del archivo
+        <input type="text" id="rec-nombre" maxlength="100" required autocomplete="off">
+      </label>
+
+      <label>Enlace de Drive
+        <input type="text" id="rec-url" maxlength="299" required autocomplete="off" placeholder="drive.google.com/…">
+      </label>
+
+      <label>Materia
+        <select id="rec-materia" required></select>
+      </label>
+
+      <fieldset>
+        <legend>Autor</legend>
+        <div class="opciones">
+          <label class="opcion"><input type="radio" name="rec-autor" value="ninguno" checked> Sin autor</label>
+          <label class="opcion"><input type="radio" name="rec-autor" value="tutor"> Tutor</label>
+          <label class="opcion"><input type="radio" name="rec-autor" value="admin"> Administrador</label>
+        </div>
+        <div id="rec-autor-tutor" hidden>
+          <label>Tutor
+            <select id="rec-tutor-select"></select>
+            <input type="number" id="rec-tutor-numero" min="1" placeholder="Id del tutor" hidden>
+          </label>
+        </div>
+        <div id="rec-autor-admin" hidden>
+          <label>Id del administrador
+            <input type="number" id="rec-admin" min="1">
+          </label>
+        </div>
+      </fieldset>
+
+      <p class="error-campo" id="rec-error" role="alert" hidden></p>
+
+      <div class="dialogo-acciones">
+        <button type="button" class="boton" id="rec-cancelar">Cancelar</button>
+        <button type="submit" class="boton boton-principal" id="rec-guardar">Guardar recurso</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Confirmación genérica -->
+  <dialog id="dlg-confirmar" aria-labelledby="confirmar-titulo">
+    <form method="dialog">
+      <h3 id="confirmar-titulo"></h3>
+      <p id="confirmar-texto"></p>
+      <div class="dialogo-acciones">
+        <button type="submit" value="no" class="boton">Volver</button>
+        <button type="submit" value="si" class="boton boton-peligro" id="confirmar-aceptar"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
