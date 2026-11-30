@@ -38,7 +38,10 @@
 
     <!-- ============ AGENDA (vistas PostgreSQL) ============ -->
     <section id="agenda" class="seccion" hidden>
-      <h2>Agenda de tutorías</h2>
+      <div class="seccion-cabecera">
+        <h2>Agenda de tutorías</h2>
+        <button type="button" class="boton boton-principal" id="btn-nuevo-horario">Publicar horario</button>
+      </div>
 
       <div class="rejilla-agenda">
         <div class="panel">
@@ -166,6 +169,47 @@
       <div class="dialogo-acciones">
         <button type="button" class="boton" id="rec-cancelar">Cancelar</button>
         <button type="submit" class="boton boton-principal" id="rec-guardar">Guardar recurso</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Formulario para publicar un horario de tutoría -->
+  <dialog id="dlg-horario" aria-labelledby="dlg-horario-titulo">
+    <form id="form-horario" novalidate>
+      <h3 id="dlg-horario-titulo">Publicar horario</h3>
+
+      <label>Tutor
+        <select id="hor-tutor-select"></select>
+        <input type="number" id="hor-tutor-numero" min="1" placeholder="Id del tutor" hidden>
+      </label>
+
+      <label>Materia
+        <select id="hor-materia" required></select>
+      </label>
+      <p class="ayuda ayuda-dialogo" id="hor-ayuda" hidden></p>
+
+      <label>Fecha
+        <input type="date" id="hor-fecha" required>
+      </label>
+
+      <div class="fila-dos">
+        <label>Hora de inicio
+          <input type="time" id="hor-inicio" required>
+        </label>
+        <label>Hora de fin
+          <input type="time" id="hor-fin" required>
+        </label>
+      </div>
+
+      <label>Cupo máximo
+        <input type="number" id="hor-cupo" min="1" value="5" required>
+      </label>
+
+      <p class="error-campo" id="hor-error" role="alert" hidden></p>
+
+      <div class="dialogo-acciones">
+        <button type="button" class="boton" id="hor-cancelar">Cancelar</button>
+        <button type="submit" class="boton boton-principal" id="hor-guardar">Publicar horario</button>
       </div>
     </form>
   </dialog>
