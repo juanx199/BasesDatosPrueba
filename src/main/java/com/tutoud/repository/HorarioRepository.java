@@ -28,8 +28,7 @@ public class HorarioRepository {
                 finSql != null ? finSql.toLocalTime() : null,
                 rs.getInt("cupo_max"),
                 rs.getInt("id_tutor"),
-                rs.getInt("id_materia")
-        );
+                rs.getInt("id_materia"));
     };
 
     public HorarioRepository(JdbcTemplate jdbcTemplate) {
@@ -38,13 +37,13 @@ public class HorarioRepository {
 
     public List<Horario> findAll() {
         String sql = "SELECT id_horario, fecha, hora_inicio, hora_fin, cupo_max, id_tutor, id_materia " +
-                     "FROM horarios ORDER BY fecha ASC, hora_inicio ASC, id_horario ASC";
+                "FROM horarios ORDER BY fecha ASC, hora_inicio ASC, id_horario ASC";
         return jdbcTemplate.query(sql, horarioRowMapper);
     }
 
     public Optional<Horario> findById(Integer id) {
         String sql = "SELECT id_horario, fecha, hora_inicio, hora_fin, cupo_max, id_tutor, id_materia " +
-                     "FROM horarios WHERE id_horario = ?";
+                "FROM horarios WHERE id_horario = ?";
         return jdbcTemplate.query(sql, horarioRowMapper, id)
                 .stream()
                 .findFirst();
@@ -52,7 +51,7 @@ public class HorarioRepository {
 
     public Horario save(Horario horario) {
         String sql = "INSERT INTO horarios (fecha, hora_inicio, hora_fin, cupo_max, id_tutor, id_materia) " +
-                     "VALUES (?, ?, ?, ?, ?, ?) RETURNING id_horario";
+                "VALUES (?, ?, ?, ?, ?, ?) RETURNING id_horario";
         Integer nuevoId = jdbcTemplate.queryForObject(
                 sql,
                 Integer.class,
@@ -61,15 +60,14 @@ public class HorarioRepository {
                 Time.valueOf(horario.getHoraFin()),
                 horario.getCupoMax(),
                 horario.getIdTutor(),
-                horario.getIdMateria()
-        );
+                horario.getIdMateria());
         horario.setIdHorario(nuevoId);
         return horario;
     }
 
     public int update(Integer id, Horario horario) {
         String sql = "UPDATE horarios SET fecha = ?, hora_inicio = ?, hora_fin = ?, " +
-                     "cupo_max = ?, id_tutor = ?, id_materia = ? WHERE id_horario = ?";
+                "cupo_max = ?, id_tutor = ?, id_materia = ? WHERE id_horario = ?";
         return jdbcTemplate.update(
                 sql,
                 Date.valueOf(horario.getFecha()),
@@ -78,8 +76,7 @@ public class HorarioRepository {
                 horario.getCupoMax(),
                 horario.getIdTutor(),
                 horario.getIdMateria(),
-                id
-        );
+                id);
     }
 
     public int deleteById(Integer id) {
@@ -87,26 +84,44 @@ public class HorarioRepository {
         return jdbcTemplate.update(sql, id);
     }
 
-    public boolean existeCruceHorarioTutor(Integer idTutor, LocalDate fecha, LocalTime horaInicio, LocalTime horaFin, Integer idHorarioExcluir) {
-        String sql = """
-                SELECT COUNT(*)
-                FROM horarios
-                WHERE id_tutor = ?
-                  AND fecha = ?
-                  AND hora_inicio < ?
-                  AND hora_fin > ?
-                  AND (? IS NULL OR id_horario <> ?)
-                """;
-        Integer count = jdbcTemplate.queryForObject(
-                sql,
-                Integer.class,
-                idTutor,
-                Date.valueOf(fecha),
-                Time.valueOf(horaFin),
-                Time.valueOf(horaInicio),
-                idHorarioExcluir,
-                idHorarioExcluir
-        );
+    public boolean existeCruceHorarioTutor(Integer idTutor, LocalDate fecha, LocalTime horaInicio, LocalTime horaFin,
+            Integer idHorarioExcluir) {
+        Integer count;
+        if (idHorarioExcluir == null) {
+            String sql = """
+                    SELECT COUNT(*)
+                    FROM horarios
+                    WHERE id_tutor = ?
+                      AND fecha = ?
+                      AND hora_inicio < ?
+                      AND hora_fin > ?
+                    """;
+            count = jdbcTemplate.queryForObject(
+                    sql,
+                    Integer.class,
+                    idTutor,
+                    Date.valueOf(fecha),
+                    Time.valueOf(horaFin),
+                    Time.valueOf(horaInicio));
+        } else {
+            String sql = """
+                    SELECT COUNT(*)
+                    FROM horarios
+                    WHERE id_tutor = ?
+                      AND fecha = ?
+                      AND hora_inicio < ?
+                      AND hora_fin > ?
+                      AND id_horario <> ?
+                    """;
+            count = jdbcTemplate.queryForObject(
+                    sql,
+                    Integer.class,
+                    idTutor,
+                    Date.valueOf(fecha),
+                    Time.valueOf(horaFin),
+                    Time.valueOf(horaInicio),
+                    idHorarioExcluir);
+        }
         return count != null && count > 0;
     }
 }
