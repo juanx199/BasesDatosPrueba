@@ -21,7 +21,7 @@ El sistema sigue una arquitectura desacoplada en tres capas:
 | **Juan Camilo Carvajal Camargo** | `20232020026` |
 | **Jenny Vanesa León Pinto** | `20232020067` |
 | **Juan Esteban Galindo Meza** | `20232020095` |
-| **Manuel Arturo Rueda Guiza** | `20232020052` |
+
 
 ---
 
