@@ -12,7 +12,7 @@ import java.util.Map;
 import java.util.List;
 
 @RestController 
-@RequestMapping("/recursos")
+@RequestMapping("/api/recursos")
 public class RecursoController {
 
     private final RecursoRepository recursoRepository;
