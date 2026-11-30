@@ -499,6 +499,106 @@ async function eliminarRecurso(recurso) {
   }
 }
 
+/* ---------- Publicar horario (R5) ---------- */
+
+let pedidoMaterias = 0; // descarta respuestas viejas si la persona cambia de tutor rápido
+
+const idTutorHorario = () =>
+  Number(datos.tutoresDisponibles ? $('#hor-tutor-select').value : $('#hor-tutor-numero').value);
+
+function abrirHorario() {
+  $('#hor-error').hidden = true;
+  $('#hor-ayuda').hidden = true;
+
+  llenarSelect($('#hor-tutor-select'),
+    datos.tutores.map((t) => ({ valor: t.idtutor, texto: t.nombre })), 'Seleccione un tutor');
+  $('#hor-tutor-select').hidden = !datos.tutoresDisponibles;
+  $('#hor-tutor-numero').hidden = datos.tutoresDisponibles;
+  $('#hor-tutor-select').value = '';
+  $('#hor-tutor-numero').value = '';
+
+  $('#hor-fecha').value = '';
+  $('#hor-inicio').value = '';
+  $('#hor-fin').value = '';
+  $('#hor-cupo').value = '5';
+
+  llenarSelect($('#hor-materia'),
+    datos.materias.map((m) => ({ valor: m.idmateria, texto: m.nommateria })), 'Seleccione una materia');
+  $('#dlg-horario').showModal();
+}
+
+/** Al elegir tutor, ofrece solo las materias en las que está habilitado (tutor_materia). */
+async function cargarMateriasDelTutor() {
+  const pedido = ++pedidoMaterias;
+  const ayuda = $('#hor-ayuda');
+  const select = $('#hor-materia');
+  const todas = datos.materias.map((m) => ({ valor: m.idmateria, texto: m.nommateria }));
+  ayuda.hidden = true;
+
+  const id = idTutorHorario();
+  if (!id) return llenarSelect(select, todas, 'Seleccione una materia');
+
+  try {
+    const habilitadas = filas(await api('GET', `/api/tutores/${id}/materias`));
+    if (pedido !== pedidoMaterias) return;
+    llenarSelect(select,
+      habilitadas.map((m) => ({ valor: m.idmateria, texto: m.nommateria })), 'Seleccione una materia');
+    if (!habilitadas.length) {
+      ayuda.textContent = 'Este tutor todavía no está habilitado para ninguna materia.';
+      ayuda.hidden = false;
+    }
+  } catch {
+    // Si no se puede consultar, se muestran todas y la API validará la habilitación al publicar.
+    if (pedido === pedidoMaterias) llenarSelect(select, todas, 'Seleccione una materia');
+  }
+}
+
+const conSegundos = (hora) => (hora.length === 5 ? `${hora}:00` : hora);
+
+async function publicarHorario(evento) {
+  evento.preventDefault();
+  const errorCampo = $('#hor-error');
+  errorCampo.hidden = true;
+
+  const idTutor = idTutorHorario();
+  const idMateria = Number($('#hor-materia').value);
+  const fecha = $('#hor-fecha').value;
+  const inicio = $('#hor-inicio').value;
+  const fin = $('#hor-fin').value;
+  const cupoMax = Number($('#hor-cupo').value);
+
+  const falta = !idTutor ? 'Seleccione el tutor.'
+    : !idMateria ? 'Seleccione la materia.'
+    : !fecha ? 'Indique la fecha.'
+    : !inicio || !fin ? 'Indique la hora de inicio y la hora de fin.'
+    : !(cupoMax > 0) ? 'El cupo máximo debe ser mayor a 0.'
+    : null;
+  if (falta) {
+    errorCampo.textContent = falta;
+    errorCampo.hidden = false;
+    return;
+  }
+
+  const boton = $('#hor-guardar');
+  boton.disabled = true;
+  ocultarAviso();
+  try {
+    const respuesta = await api('POST', '/api/operaciones/horarios/publicar', {
+      idTutor, idMateria, fecha, horaInicio: conSegundos(inicio), horaFin: conSegundos(fin), cupoMax
+    });
+    $('#dlg-horario').close();
+    mostrarOk(mensajeOk(respuesta, 'Horario publicado.'), respuesta);
+    await refrescar();
+  } catch (e) {
+    // El diálogo tapa el aviso global: el mensaje exacto de la API también se muestra dentro.
+    errorCampo.textContent = aApiError(e).mensaje;
+    errorCampo.hidden = false;
+    mostrarError(e);
+  } finally {
+    boton.disabled = false;
+  }
+}
+
 /* ---------- Casos de uso transaccionales (R5) ---------- */
 
 /** Deshabilita el botón de envío mientras la API responde y deja el error en el aviso. */
@@ -573,6 +673,12 @@ function iniciar() {
     await cargarVarios(cargar('horariosFiltrados', rutaHorarios()));
     renderAgenda();
   });
+
+  $('#btn-nuevo-horario').addEventListener('click', abrirHorario);
+  $('#hor-cancelar').addEventListener('click', () => $('#dlg-horario').close());
+  $('#form-horario').addEventListener('submit', publicarHorario);
+  $('#hor-tutor-select').addEventListener('change', cargarMateriasDelTutor);
+  $('#hor-tutor-numero').addEventListener('change', cargarMateriasDelTutor);
 
   $('#btn-nuevo-recurso').addEventListener('click', () => abrirRecurso(null));
   $('#rec-cancelar').addEventListener('click', () => $('#dlg-recurso').close());

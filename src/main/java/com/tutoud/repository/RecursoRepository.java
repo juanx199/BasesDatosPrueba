@@ -45,6 +45,7 @@ public class RecursoRepository {
                 .addValue("id_tutor", rec.getIdTutor(), Types.INTEGER)
                 .addValue("id_admin", rec.getIdAdmin(), Types.INTEGER);
     }
+    
 
     public List<Recurso> findAll() {
         return jdbcTemplate.query("SELECT * FROM recursos ORDER BY id_recurso", recursosMapper);
